@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SwiftDrop — Delivery Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0B0B0D;
+  --surface:#141416;
+  --card:#1C1C1F;
+  --card2:#242428;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --accent:#FF5533;
+  --accent2:#FF7755;
+  --teal:#00C48C;
+  --blue:#3B82F6;
+  --amber:#F59E0B;
+  --green:#22C55E;
+  --red:#EF4444;
+  --purple:#A855F7;
+  --t1:#FFFFFF;
+  --t2:rgba(255,255,255,0.62);
+  --t3:rgba(255,255,255,0.35);
+  --font:'Plus Jakarta Sans',sans-serif;
+  --r:14px;
+  --r-sm:8px;
+  --r-lg:20px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased;}
+
+/* ── HEADER ── */
+.site-header{width:100%;max-width:520px;padding:20px 20px 0;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.logo{font-size:22px;font-weight:800;letter-spacing:-0.03em;color:var(--t1);}
+.logo span{color:var(--accent);}
+.logo sub{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:0.05em;display:block;margin-top:-4px;}
+.app-tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;}
+.app-tab{flex:1;padding:9px 14px;border-radius:8px;border:none;background:none;color:var(--t3);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.app-tab.active{background:var(--accent);color:#fff;}
+.app-tab:not(.active):hover{color:var(--t2);background:var(--card);}
+
+/* ── PHONE FRAME ── */
+.phone-wrap{width:100%;max-width:420px;padding:16px 20px 32px;display:flex;justify-content:center;}
+.phone{
+  width:390px;height:780px;
+  background:var(--surface);
+  border-radius:40px;
+  border:2px solid var(--border2);
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.05);
+}
+@media(max-width:440px){.phone{width:100%;height:82vh;border-radius:28px;}}
+
+/* ── SCREEN ── */
+#screen{width:100%;height:100%;overflow:hidden;position:relative;}
+.screen-inner{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;}
+.screen-inner::-webkit-scrollbar{display:none;}
+
+/* ── STATUS BAR ── */
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 6px;flex-shrink:0;}
+.status-time{font-size:14px;font-weight:700;}
+.status-icons{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--t2);}
+
+/* ── TRANSITIONS ── */
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ripple{0%{transform:scale(0.8);opacity:0.6}100%{transform:scale(2.5);opacity:0}}
+.anim-slide{animation:slideIn .28s ease}
+.anim-up{animation:slideUp .28s ease}
+.anim-fade{animation:fadeIn .2s ease}
+
+/* ── NAV BAR ── */
+.bottom-nav{display:flex;background:var(--card);border-top:1px solid var(--border);padding:8px 0 14px;flex-shrink:0;margin-top:auto;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border:none;background:none;}
+.nav-icon{font-size:19px;line-height:1;}
+.nav-label{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:0.03em;}
+.nav-item.active .nav-label{color:var(--accent);}
+
+/* ── COMMON COMPONENTS ── */
+.screen-header{display:flex;align-items:center;gap:12px;padding:10px 20px 14px;flex-shrink:0;}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;}
+.screen-title{font-size:18px;font-weight:700;flex:1;}
+.section-title{font-size:14px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.07em;padding:0 20px;margin-bottom:12px;}
+
+/* btn */
+.btn{display:block;width:100%;padding:16px;border-radius:14px;border:none;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:all .18s;letter-spacing:0.01em;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-outline{background:var(--card2);color:var(--t1);border:1px solid var(--border2);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+
+/* pill tags */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:100px;font-size:12px;font-weight:600;}
+.pill-green{background:rgba(34,197,94,0.15);color:var(--green);}
+.pill-amber{background:rgba(245,158,11,0.15);color:var(--amber);}
+.pill-blue{background:rgba(59,130,246,0.15);color:var(--blue);}
+.pill-red{background:rgba(239,68,68,0.15);color:var(--red);}
+.pill-accent{background:rgba(255,85,51,0.15);color:var(--accent);}
+.pill-purple{background:rgba(168,85,247,0.15);color:var(--purple);}
+.pill-teal{background:rgba(0,196,140,0.15);color:var(--teal);}
+
+/* card */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);}
+.card-p{padding:16px;}
+
+/* divider */
+.divider{height:1px;background:var(--border);margin:0 20px;}
+
+/* ── CUSTOMER APP ── */
+.cust-home-top{padding:12px 20px 16px;}
+.greeting{font-size:21px;font-weight:800;margin-bottom:2px;}
+.greeting-sub{font-size:13px;color:var(--t3);}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:12px 16px;margin:14px 20px 0;}
+.search-bar input{background:none;border:none;outline:none;font-family:var(--font);font-size:14px;color:var(--t1);flex:1;}
+.search-bar input::placeholder{color:var(--t3);}
+.search-icon{font-size:16px;color:var(--t3);}
+
+.cat-scroll{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-pill{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:100px;border:1.5px solid var(--border2);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--t2);background:var(--card);transition:all .18s;flex-shrink:0;}
+.cat-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.store-list{display:flex;flex-direction:column;gap:12px;padding:0 20px 16px;}
+.store-card{background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:transform .18s;active:transform:scale(0.97);}
+.store-cover{height:130px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;}
+.store-cover-badge{position:absolute;top:10px;right:10px;}
+.store-info{padding:14px 16px;}
+.store-name{font-size:16px;font-weight:700;margin-bottom:3px;}
+.store-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3);flex-wrap:wrap;}
+.store-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--t3);}
+.store-row2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.rating-chip{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--amber);}
+.delivery-info{font-size:12px;color:var(--t3);}
+
+/* store detail */
+.store-detail-cover{height:180px;display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;flex-shrink:0;}
+.store-detail-cover .back-btn{position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.5);border-color:rgba(255,255,255,0.2);}
+.store-detail-info{padding:16px 20px 12px;flex-shrink:0;}
+.store-detail-name{font-size:22px;font-weight:800;margin-bottom:4px;}
+.store-detail-sub{font-size:13px;color:var(--t3);}
+.store-detail-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.detail-chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--t2);background:var(--card2);padding:5px 11px;border-radius:100px;}
+
+.menu-cats{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.menu-cats::-webkit-scrollbar{display:none;}
+.menu-cat{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;color:var(--t3);border:1px solid var(--border2);white-space:nowrap;background:none;flex-shrink:0;}
+.menu-cat.active{background:var(--t1);color:var(--bg);}
+
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;transition:background .15s;}
+.menu-item:hover{background:rgba(255,255,255,0.03);}
+.menu-item-emoji{font-size:36px;width:52px;height:52px;background:var(--card2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.menu-item-info{flex:1;}
+.menu-item-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+.menu-item-desc{font-size:12px;color:var(--t3);line-height:1.4;}
+.menu-item-price{font-size:14px;font-weight:700;color:var(--t1);margin-top:4px;}
+.add-btn{width:32px;height:32px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s;}
+.add-btn:active{transform:scale(0.88);}
+.qty-ctrl{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.qty-btn{width:28px;height:28px;border-radius:50%;background:var(--card2);border:1px solid var(--border2);color:var(--t1);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qty-val{font-size:14px;font-weight:700;min-width:16px;text-align:center;}
+
+.cart-fab{position:absolute;bottom:72px;left:20px;right:20px;background:var(--accent);border-radius:16px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(255,85,51,0.4);}
+.cart-fab-l{display:flex;align-items:center;gap:10px;}
+.cart-badge{background:rgba(255,255,255,0.25);border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;}
+.cart-fab-label{font-size:14px;font-weight:700;}
+.cart-fab-price{font-size:15px;font-weight:800;}
+
+/* cart */
+.cart-items{padding:0 20px;display:flex;flex-direction:column;gap:2px;}
+.cart-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);}
+.cart-item:last-child{border-bottom:none;}
+.cart-item-emoji{font-size:28px;width:44px;height:44px;background:var(--card2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cart-item-name{font-size:14px;font-weight:600;flex:1;}
+.cart-item-price{font-size:14px;font-weight:700;color:var(--t2);}
+
+.order-summary{background:var(--card);border-radius:16px;margin:16px 20px;padding:16px;}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;color:var(--t2);padding:5px 0;}
+.summary-total{display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding-top:10px;margin-top:6px;border-top:1px solid var(--border);}
+.cart-footer{padding:16px 20px;flex-shrink:0;}
+
+.addr-box{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 20px 16px;display:flex;align-items:flex-start;gap:12px;}
+.addr-icon{font-size:20px;margin-top:2px;}
+.addr-text{flex:1;}
+.addr-label{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;}
+.addr-val{font-size:14px;font-weight:500;}
+
+/* tracking */
+.track-map{flex-shrink:0;height:240px;position:relative;overflow:hidden;background:var(--card);}
+.map-grid{width:100%;height:100%;}
+.driver-dot{transition:all 1s ease;}
+
+.track-card{background:var(--card);border-radius:20px 20px 0 0;margin-top:-20px;padding:24px 20px 16px;flex:1;}
+.track-status-bar{display:flex;align-items:center;gap:0;margin-bottom:24px;}
+.track-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.track-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .3s;}
+.track-dot.done{background:var(--green);}
+.track-dot.active{background:var(--accent);animation:bounce 1.2s ease infinite;}
+.track-dot.pending{background:var(--card2);border:2px solid var(--border2);}
+.track-line{height:2px;flex:1;background:var(--border2);margin-top:-22px;position:relative;z-index:0;}
+.track-line.done{background:var(--green);}
+.track-step-label{font-size:9px;font-weight:600;color:var(--t3);text-align:center;letter-spacing:0.04em;}
+.track-eta{text-align:center;margin-bottom:20px;}
+.track-eta-time{font-size:36px;font-weight:800;letter-spacing:-0.02em;}
+.track-eta-label{font-size:13px;color:var(--t3);margin-top:2px;}
+.driver-card{background:var(--card2);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.driver-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;}
+.driver-name{font-size:15px;font-weight:700;}
+.driver-sub{font-size:12px;color:var(--t3);margin-top:2px;}
+.driver-actions{display:flex;gap:10px;margin-left:auto;}
+.action-circle{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+
+/* ── DRIVER APP ── */
+.driver-header{padding:12px 20px 16px;}
+.driver-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.driver-greeting{font-size:20px;font-weight:800;}
+.driver-sub-text{font-size:13px;color:var(--t3);margin-top:2px;}
+.online-toggle{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 14px;cursor:pointer;border:1px solid var(--border2);}
+.toggle-dot{width:10px;height:10px;border-radius:50%;}
+.toggle-label{font-size:13px;font-weight:700;}
+
+.earnings-hero{background:linear-gradient(135deg,#1a1a1d 0%,#222226 100%);border-radius:20px;margin:0 20px;padding:22px;border:1px solid var(--border2);}
+.earnings-label{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+.earnings-amount{font-size:38px;font-weight:800;letter-spacing:-0.02em;}
+.earnings-sub{font-size:13px;color:var(--t3);margin-top:4px;}
+.earnings-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;}
+.earn-stat{background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;}
+.earn-stat-val{font-size:17px;font-weight:700;}
+.earn-stat-label{font-size:10px;color:var(--t3);margin-top:2px;}
+
+.online-pulse{width:100%;display:flex;flex-direction:column;align-items:center;padding:32px 20px;}
+.pulse-ring{width:120px;height:120px;border-radius:50%;background:rgba(0,196,140,0.1);display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:20px;}
+.pulse-ring::before,.pulse-ring::after{content:'';position:absolute;border-radius:50%;border:2px solid rgba(0,196,140,0.3);animation:ripple 2s ease-out infinite;}
+.pulse-ring::before{width:100%;height:100%;}
+.pulse-ring::after{width:100%;height:100%;animation-delay:.8s;}
+.pulse-inner{width:70px;height:70px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:28px;}
+.pulse-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+.pulse-sub{font-size:13px;color:var(--t3);text-align:center;}
+
+.recent-deliveries{padding:0 20px;display:flex;flex-direction:column;gap:8px;}
+.delivery-item{background:var(--card);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);}
+.delivery-item-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.delivery-item-info{flex:1;}
+.delivery-item-store{font-size:14px;font-weight:600;}
+.delivery-item-addr{font-size:12px;color:var(--t3);margin-top:1px;}
+.delivery-item-earn{font-size:15px;font-weight:700;color:var(--green);}
+
+/* incoming order overlay */
+.incoming-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:flex-end;z-index:50;animation:fadeIn .2s ease;}
+.incoming-sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:24px 20px 28px;width:100%;animation:slideUp .3s ease;}
+.incoming-ping{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.ping-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite;}
+.incoming-title{font-size:20px;font-weight:800;flex:1;}
+.incoming-timer{font-size:20px;font-weight:800;color:var(--accent);min-width:38px;text-align:right;}
+
+.incoming-route{display:flex;flex-direction:column;gap:0;margin-bottom:16px;}
+.route-row{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px;margin-bottom:2px;}
+.route-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.route-label{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;}
+.route-name{font-size:14px;font-weight:600;}
+.route-addr{font-size:12px;color:var(--t3);}
+
+.incoming-meta{display:flex;gap:8px;margin-bottom:18px;}
+.meta-chip{flex:1;background:var(--card);border-radius:10px;padding:10px;text-align:center;}
+.meta-chip-val{font-size:16px;font-weight:700;}
+.meta-chip-label{font-size:10px;color:var(--t3);margin-top:2px;}
+.incoming-btns{display:flex;gap:10px;}
+.incoming-btns .btn{flex:1;}
+
+/* active delivery map */
+.active-map{height:280px;flex-shrink:0;position:relative;overflow:hidden;background:var(--card);}
+.active-sheet{background:var(--surface);border-radius:24px 24px 0 0;margin-top:-24px;padding:22px 20px;flex:1;}
+.active-step{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.step-circle{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.active-store-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;}
+.active-store-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.active-store-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--card2);}
+.active-store-name{font-size:15px;font-weight:700;}
+.active-store-addr{font-size:12px;color:var(--t3);margin-top:2px;}
+.active-items{font-size:12px;color:var(--t3);display:flex;flex-wrap:wrap;gap:4px;}
+.item-tag{background:var(--card2);border-radius:6px;padding:3px 8px;}
+
+/* ── MERCHANT APP ── */
+.merchant-header{padding:14px 20px 10px;display:flex;justify-content:space-between;align-items:flex-start;}
+.merchant-name{font-size:19px;font-weight:800;}
+.merchant-sub{font-size:12px;color:var(--t3);margin-top:2px;}
+.notif-btn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;}
+.notif-badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--accent);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px;margin-bottom:16px;}
+.stat-card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--border);}
+.stat-card.highlight{background:linear-gradient(135deg,rgba(255,85,51,0.15),rgba(255,119,85,0.08));border-color:rgba(255,85,51,0.25);}
+.stat-val{font-size:26px;font-weight:800;letter-spacing:-0.02em;}
+.stat-label{font-size:11px;color:var(--t3);margin-top:4px;font-weight:600;}
+.stat-trend{font-size:11px;color:var(--green);margin-top:2px;}
+
+.order-queue{padding:0 20px;display:flex;flex-direction:column;gap:8px;}
+.order-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);}
+.order-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.order-id{font-size:14px;font-weight:700;}
+.order-time{font-size:12px;color:var(--t3);}
+.order-customer{font-size:13px;font-weight:600;margin-bottom:4px;}
+.order-items-text{font-size:12px;color:var(--t3);}
+.order-card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.order-total{font-size:15px;font-weight:700;}
+.order-action-btn{padding:7px 14px;border-radius:8px;border:none;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;}
+
+.menu-manage-list{padding:0 20px;display:flex;flex-direction:column;gap:8px;}
+.menu-manage-item{background:var(--card);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);}
+.menu-emoji{font-size:28px;width:44px;height:44px;background:var(--card2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.menu-item-details{flex:1;}
+.menu-item-nm{font-size:14px;font-weight:600;}
+.menu-item-pr{font-size:13px;color:var(--t3);margin-top:2px;}
+.toggle-switch{width:44px;height:24px;border-radius:12px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle-switch.on{background:var(--teal);}
+.toggle-switch.off{background:var(--card2);}
+.toggle-knob{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;transition:left .2s;}
+.toggle-switch.on .toggle-knob{left:22px;}
+.toggle-switch.off .toggle-knob{left:2px;}
+
+.analytics-section{padding:0 20px;}
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:100px;padding-bottom:8px;margin-bottom:16px;}
+.bar{flex:1;border-radius:6px 6px 0 0;background:var(--card2);position:relative;cursor:pointer;transition:background .2s;min-width:0;}
+.bar:hover,.bar.hi{background:var(--accent);}
+.bar-label{font-size:9px;color:var(--t3);text-align:center;margin-top:4px;}
+
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="logo">Swift<span>Drop</span><sub>Unified Delivery Platform</sub></div>
+  <div class="app-tabs">
+    <button class="app-tab active" onclick="switchApp('customer')">👤 Customer</button>
+    <button class="app-tab" onclick="switchApp('driver')">🏍 Driver</button>
+    <button class="app-tab" onclick="switchApp('merchant')">🏪 Merchant</button>
+  </div>
+</div>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div id="screen">
+      <div class="screen-inner anim-slide" id="screen-inner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  DATA
+// ══════════════════════════════════
+const STORES=[
+  {id:'noor',name:"Noor's Kitchen",cat:'food',cuisine:'West African Cuisine',rating:4.8,reviews:234,time:'20-35',fee:2.50,min:8,dist:'0.8km',emoji:'🍛',color:'#E84B2A',gradient:'linear-gradient(135deg,#3D1A10 0%,#1E0D07 100%)',cats:['All','Mains','Sides','Drinks'],items:[
+    {id:'jollof',name:'Jollof Rice',desc:'Smoky basmati with chicken & plantain',price:8.50,emoji:'🍛',cat:'Mains'},
+    {id:'suya',name:'Beef Suya (3 sticks)',desc:'Spiced grilled beef skewers, groundnut dip',price:6.00,emoji:'🥩',cat:'Mains'},
+    {id:'egusi',name:'Egusi Soup & Fufu',desc:'Melon seed soup with goat meat',price:10.00,emoji:'🫕',cat:'Mains'},
+    {id:'puff',name:'Puff Puff ×6',desc:'Fried dough balls, lightly sweetened',price:3.00,emoji:'🍩',cat:'Sides'},
+    {id:'plantain',name:'Fried Plantain',desc:'Sweet ripe plantain, crispy edges',price:2.50,emoji:'🍌',cat:'Sides'},
+    {id:'malt',name:'Malta Drink',desc:'Cold non-alcoholic malt beverage',price:1.50,emoji:'🥤',cat:'Drinks'},
+    {id:'water',name:'Still Water 750ml',desc:'Chilled bottled water',price:0.80,emoji:'💧',cat:'Drinks'},
+  ]},
+  {id:'pizza',name:'Pizza Rush',cat:'food',cuisine:'Italian · Fast Food',rating:4.5,reviews:567,time:'25-40',fee:1.99,min:10,dist:'1.2km',emoji:'🍕',color:'#FF8C00',gradient:'linear-gradient(135deg,#2D1F00 0%,#150E00 100%)',cats:['All','Pizzas','Sides','Drinks'],items:[
+    {id:'marg',name:'Margherita Pizza',desc:'10" classic tomato & mozzarella',price:9.00,emoji:'🍕',cat:'Pizzas'},
+    {id:'pepperoni',name:'Pepperoni Feast',desc:'10" loaded with double pepperoni',price:11.00,emoji:'🍕',cat:'Pizzas'},
+    {id:'bbq',name:'BBQ Chicken Pizza',desc:'10" smoky BBQ base, grilled chicken',price:12.00,emoji:'🍕',cat:'Pizzas'},
+    {id:'garlic',name:'Garlic Bread ×4',desc:'Toasted with herb butter',price:3.50,emoji:'🍞',cat:'Sides'},
+    {id:'wings',name:'Chicken Wings ×6',desc:'Buffalo or BBQ sauce',price:6.50,emoji:'🍗',cat:'Sides'},
+    {id:'cola',name:'Soft Drink 330ml',desc:'Cola, Fanta or Sprite',price:1.50,emoji:'🥤',cat:'Drinks'},
+  ]},
+  {id:'freshmart',name:'FreshMart',cat:'grocery',cuisine:'Supermarket · Groceries',rating:4.6,reviews:890,time:'30-50',fee:3.00,min:5,dist:'0.5km',emoji:'🛒',color:'#00C48C',gradient:'linear-gradient(135deg,#002E21 0%,#001510 100%)',cats:['All','Grains','Dairy','Produce','Meat'],items:[
+    {id:'rice',name:'Long Grain Rice 5kg',desc:'Premium imported basmati',price:7.50,emoji:'🌾',cat:'Grains'},
+    {id:'eggs',name:'Eggs ×12',desc:'Fresh large eggs',price:3.20,emoji:'🥚',cat:'Dairy'},
+    {id:'milk',name:'Full Cream Milk 1L',desc:'Fresh pasteurised milk',price:1.80,emoji:'🥛',cat:'Dairy'},
+    {id:'bread',name:'Sliced Bread',desc:'Soft white sandwich loaf',price:2.00,emoji:'🍞',cat:'Grains'},
+    {id:'tomato',name:'Tomatoes 500g',desc:'Vine-ripened, fresh',price:2.50,emoji:'🍅',cat:'Produce'},
+    {id:'onion',name:'Onions 1kg',desc:'Red & white onions',price:1.80,emoji:'🧅',cat:'Produce'},
+    {id:'chicken',name:'Chicken Breast 1kg',desc:'Fresh boneless, skinless',price:6.50,emoji:'🍗',cat:'Meat'},
+    {id:'beef',name:'Minced Beef 500g',desc:'Lean, fresh-ground beef',price:5.50,emoji:'🥩',cat:'Meat'},
+  ]},
+  {id:'drip',name:'Drip & Threads',cat:'fashion',cuisine:'Fashion · Streetwear',rating:4.7,reviews:145,time:'45-60',fee:2.00,min:15,dist:'2.1km',emoji:'👗',color:'#A855F7',gradient:'linear-gradient(135deg,#1E0D35 0%,#0D0618 100%)',cats:['All','Tops','Bottoms','Accessories'],items:[
+    {id:'tee',name:'Graphic Tee (Unisex)',desc:'100% cotton, oversized fit, S–XL',price:18.00,emoji:'👕',cat:'Tops'},
+    {id:'hoodie',name:'Zip Hoodie',desc:'Fleece-lined, multiple colours',price:32.00,emoji:'🧥',cat:'Tops'},
+    {id:'joggers',name:'Slim Jogger Pants',desc:'Cotton blend, ankle cuff',price:24.00,emoji:'👖',cat:'Bottoms'},
+    {id:'shorts',name:'Cargo Shorts',desc:'6-pocket utility shorts',price:20.00,emoji:'🩳',cat:'Bottoms'},
+    {id:'cap',name:'Snapback Cap',desc:'Embroidered logo, one size',price:14.00,emoji:'🧢',cat:'Accessories'},
+    {id:'bag',name:'Drawstring Bag',desc:'Lightweight, branded',price:10.00,emoji:'👜',cat:'Accessories'},
+  ]},
+  {id:'pharm',name:'QuickPharm',cat:'pharmacy',cuisine:'Pharmacy · Health & Wellness',rating:4.9,reviews:310,time:'15-25',fee:1.50,min:3,dist:'0.3km',emoji:'💊',color:'#3B82F6',gradient:'linear-gradient(135deg,#0D1F3C 0%,#060E1C 100%)',cats:['All','Pain Relief','Vitamins','Hygiene'],items:[
+    {id:'para',name:'Paracetamol 500mg',desc:'24 tablets, fever & pain relief',price:2.50,emoji:'💊',cat:'Pain Relief'},
+    {id:'ibu',name:'Ibuprofen 400mg',desc:'16 tablets, anti-inflammatory',price:3.00,emoji:'💊',cat:'Pain Relief'},
+    {id:'vitc',name:'Vitamin C 1000mg',desc:'30 effervescent tablets',price:4.00,emoji:'🍊',cat:'Vitamins'},
+    {id:'vitd',name:'Vitamin D3 2000IU',desc:'60 softgels, bone health',price:5.50,emoji:'☀️',cat:'Vitamins'},
+    {id:'san',name:'Hand Sanitiser 250ml',desc:'70% alcohol gel',price:3.50,emoji:'🧴',cat:'Hygiene'},
+    {id:'mask',name:'Face Masks ×10',desc:'3-ply surgical masks',price:2.80,emoji:'😷',cat:'Hygiene'},
+  ]},
+];
+
+const CATS=[{id:'all',label:'🔥 All'},{id:'food',label:'🍔 Food'},{id:'grocery',label:'🛒 Grocery'},{id:'fashion',label:'👗 Fashion'},{id:'pharmacy',label:'💊 Pharmacy'}];
+
+const DRIVER_INCOMING={
+  id:'#SD-4821',
+  storeName:"Noor's Kitchen",storeAddr:'14 Bakau Road, Serrekunda',
+  custName:'Amara D.',custAddr:'8 Pipeline Road, Kanifing',
+  dist:'2.4km',earn:4.50,
+  items:['Jollof Rice ×1','Beef Suya ×2','Malt Drink ×1'],
+};
+
+const MERCHANT={
+  name:"Noor's Kitchen",
+  todayOrders:23,todayRevenue:284.50,pending:2,avgTime:22,
+  orders:[
+    {id:'#SD-4822',cust:'Fatou B.',items:['Jollof Rice ×2','Malt ×2'],total:20.00,status:'new',time:'Just now'},
+    {id:'#SD-4821',cust:'Amara D.',items:['Beef Suya ×2','Malt ×1'],total:13.50,status:'new',time:'2 min ago'},
+    {id:'#SD-4820',cust:'Lamin J.',items:['Egusi Soup ×1','Plantain ×1'],total:12.50,status:'preparing',time:'8 min ago'},
+    {id:'#SD-4819',cust:'Isatou S.',items:['Beef Suya ×3'],total:18.00,status:'ready',time:'15 min ago'},
+    {id:'#SD-4818',cust:'Omar K.',items:['Jollof Rice ×1','Puff Puff ×1'],total:11.50,status:'picked',time:'22 min ago'},
+  ],
+  menu:[
+    {name:'Jollof Rice',price:8.50,emoji:'🍛',on:true},
+    {name:'Beef Suya',price:6.00,emoji:'🥩',on:true},
+    {name:'Egusi Soup & Fufu',price:10.00,emoji:'🫕',on:false},
+    {name:'Puff Puff ×6',price:3.00,emoji:'🍩',on:true},
+    {name:'Fried Plantain',price:2.50,emoji:'🍌',on:true},
+    {name:'Malta Drink',price:1.50,emoji:'🥤',on:true},
+    {name:'Still Water',price:0.80,emoji:'💧',on:true},
+  ],
+  weekly:[45,62,58,71,84,90,284.50],
+};
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+let S={
+  app:'customer',
+  // customer
+  cScreen:'home',cCat:'all',cMenuCat:'All',cStore:null,
+  cCart:[],cOrderStatus:-1,cTrackInterval:null,
+  // driver
+  dScreen:'home',dOnline:false,dEarnings:24.50,dTrips:6,dKm:23.4,
+  dIncoming:false,dIncomingTimer:30,dIncomingInterval:null,
+  dActiveStep:0,dDelivering:false,dMoveInterval:null,
+  dDriverX:60,dDriverY:120,
+  // merchant
+  mScreen:'dashboard',mTab:'dashboard',
+  mOrders:JSON.parse(JSON.stringify(MERCHANT.orders)),
+  mMenu:JSON.parse(JSON.stringify(MERCHANT.menu)),
+};
+
+// ══════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════
+const D=id=>document.getElementById(id);
+const fmtCurrency=n=>'D '+n.toFixed(2);
+const currentTime=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`;};
+
+function render(){
+  const si=D('screen-inner');
+  si.style.opacity=0;
+  clearTimeout(window._rt);
+  window._rt=setTimeout(()=>{
+    let html='';
+    if(S.app==='customer') html=renderCustomer();
+    else if(S.app==='driver') html=renderDriver();
+    else html=renderMerchant();
+    si.innerHTML=html;
+    si.style.opacity=1;
+    si.scrollTop=0;
+    postRender();
+  },120);
+}
+
+function switchApp(app){
+  S.app=app;
+  // clear intervals
+  clearInterval(S.cTrackInterval); S.cTrackInterval=null;
+  clearInterval(S.dIncomingInterval); S.dIncomingInterval=null;
+  clearInterval(S.dMoveInterval); S.dMoveInterval=null;
+  document.querySelectorAll('.app-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['customer','driver','merchant'][i]===app);
+  });
+  render();
+}
+
+function postRender(){
+  if(S.app==='customer'&&S.cScreen==='tracking'&&S.cOrderStatus>=0){
+    if(!S.cTrackInterval) startTracking();
+    drawMap('track-map-svg',S.dDriverX,S.dDriverY,false);
+  }
+  if(S.app==='driver'){
+    if(S.dScreen==='incoming') startIncomingTimer();
+    if(S.dScreen==='active') {
+      drawMap('active-map-svg',S.dDriverX,S.dDriverY,true);
+      if(!S.dMoveInterval) startDriverMove();
+    }
+  }
+}
+
+// ══════════════════════════════════
+//  SVG MAP
+// ══════════════════════════════════
+function mapSVG(id,dx,dy,dark){
+  const bg=dark?'#0E1421':'#1A1F2E';
+  const rd=dark?'#1C2535':'#222839';
+  const rd2=dark?'#243048':'#2A3350';
+  return `<svg id="${id}" width="100%" height="100%" viewBox="0 0 390 ${dark?280:240}" xmlns="http://www.w3.org/2000/svg">
+  <rect width="390" height="${dark?280:240}" fill="${bg}"/>
+  <!-- grid roads -->
+  <rect x="0" y="80" width="390" height="18" fill="${rd}"/>
+  <rect x="0" y="150" width="390" height="18" fill="${rd}"/>
+  <rect x="0" y="220" width="390" height="18" fill="${rd}"/>
+  <rect x="60" y="0" width="18" height="${dark?280:240}" fill="${rd}"/>
+  <rect x="160" y="0" width="18" height="${dark?280:240}" fill="${rd}"/>
+  <rect x="260" y="0" width="18" height="${dark?280:240}" fill="${rd}"/>
+  <rect x="330" y="0" width="18" height="${dark?280:240}" fill="${rd}"/>
+  <!-- buildings -->
+  <rect x="10" y="10" width="44" height="64" rx="3" fill="${rd2}"/>
+  <rect x="84" y="10" width="70" height="64" rx="3" fill="${rd2}"/>
+  <rect x="84" y="100" width="70" height="44" rx="3" fill="${rd2}"/>
+  <rect x="184" y="10" width="70" height="64" rx="3" fill="${rd2}"/>
+  <rect x="184" y="100" width="70" height="44" rx="3" fill="${rd2}"/>
+  <rect x="284" y="10" width="40" height="64" rx="3" fill="${rd2}"/>
+  <rect x="354" y="10" width="36" height="64" rx="3" fill="${rd2}"/>
+  <rect x="284" y="100" width="40" height="44" rx="3" fill="${rd2}"/>
+  <rect x="354" y="100" width="36" height="44" rx="3" fill="${rd2}"/>
+  <rect x="10" y="100" width="44" height="44" rx="3" fill="${rd2}"/>
+  <rect x="10" y="170" width="44" height="50" rx="3" fill="${rd2}"/>
+  <rect x="84" y="170" width="70" height="50" rx="3" fill="${rd2}"/>
+  <rect x="184" y="170" width="70" height="50" rx="3" fill="${rd2}"/>
+  <rect x="284" y="170" width="110" height="50" rx="3" fill="${rd2}"/>
+  <!-- merchant pin -->
+  <circle cx="178" cy="88" r="10" fill="#FF5533" opacity="0.9"/>
+  <text x="178" y="93" text-anchor="middle" font-size="10" fill="white">🏪</text>
+  <!-- customer pin -->
+  <circle cx="290" cy="158" r="10" fill="#22C55E" opacity="0.9"/>
+  <text x="290" y="163" text-anchor="middle" font-size="10" fill="white">📍</text>
+  <!-- route line -->
+  <path d="M178 88 L178 150 L290 150 L290 158" stroke="#FF5533" stroke-width="2" stroke-dasharray="5,4" fill="none" opacity="0.5"/>
+  <!-- driver -->
+  <g id="${id}-driver" transform="translate(${dx},${dy})">
+    <circle r="13" fill="#FF5533" opacity="0.25"/>
+    <circle r="9" fill="#FF5533"/>
+    <text x="0" y="4" text-anchor="middle" font-size="11" fill="white">🏍</text>
+  </g>
+  </svg>`;
+}
+
+function drawMap(id,dx,dy,dark){
+  const el=D(id);
+  if(el) el.parentElement.innerHTML=mapSVG(id,dx,dy,dark);
+}
+
+function startTracking(){
+  clearInterval(S.cTrackInterval);
+  const steps=[0,1,2,3,4];
+  S.cTrackInterval=setInterval(()=>{
+    if(S.app!=='customer'||S.cScreen!=='tracking'){clearInterval(S.cTrackInterval);return;}
+    if(S.cOrderStatus<4){
+      S.cOrderStatus++;
+      // move driver
+      if(S.cOrderStatus===2){S.dDriverX=170;S.dDriverY=88;}
+      if(S.cOrderStatus===3){S.dDriverX=220;S.dDriverY=130;}
+      if(S.cOrderStatus===4){S.dDriverX=285;S.dDriverY=155;}
+      updateTrackUI();
+    } else {
+      clearInterval(S.cTrackInterval);
+    }
+  },3500);
+}
+
+function updateTrackUI(){
+  const labels=['Order Received','Preparing','Picked Up','On the Way','Delivered'];
+  const etas=['Confirming…','~28 min','~20 min','~8 min','Delivered! 🎉'];
+  const etaEl=D('track-eta-time');
+  const etaLbl=D('track-eta-lbl');
+  if(etaEl) etaEl.textContent=etas[S.cOrderStatus];
+  if(etaLbl) etaLbl.textContent=S.cOrderStatus<4?'estimated arrival':'';
+  // update dots
+  for(let i=0;i<5;i++){
+    const dot=D('tdot'+i);
+    if(!dot) continue;
+    if(i<S.cOrderStatus){dot.className='track-dot done';dot.textContent='✓';}
+    else if(i===S.cOrderStatus){dot.className='track-dot active';dot.textContent='●';}
+    else{dot.className='track-dot pending';dot.textContent='';}
+  }
+  // update lines
+  for(let i=0;i<4;i++){
+    const ln=D('tline'+i);
+    if(ln) ln.className='track-line'+(i<S.cOrderStatus?' done':'');
+  }
+  // move driver on map
+  drawMap('track-map-svg',S.dDriverX,S.dDriverY,false);
+  if(S.cOrderStatus===4){
+    const dc=D('driver-card-wrap');
+    if(dc){dc.style.display='block';}
+  }
+}
+
+function startIncomingTimer(){
+  clearInterval(S.dIncomingInterval);
+  if(!S.dIncoming) return;
+  S.dIncomingTimer=30;
+  updateIncomingTimer();
+  S.dIncomingInterval=setInterval(()=>{
+    if(S.app!=='driver'||S.dScreen!=='incoming'){clearInterval(S.dIncomingInterval);return;}
+    S.dIncomingTimer--;
+    updateIncomingTimer();
+    if(S.dIncomingTimer<=0){
+      clearInterval(S.dIncomingInterval);
+      S.dIncoming=false;
+      S.dScreen='home';
+      render();
+    }
+  },1000);
+}
+
+function updateIncomingTimer(){
+  const el=D('inc-timer');
+  if(el) el.textContent=S.dIncomingTimer+'s';
+}
+
+function startDriverMove(){
+  clearInterval(S.dMoveInterval);
+  const path=S.dDelivering?
+    [{x:170,y:88},{x:200,y:110},{x:230,y:130},{x:280,y:150},{x:285,y:155}]:
+    [{x:60,y:120},{x:100,y:100},{x:130,y:90},{x:160,y:88},{x:170,y:88}];
+  let pi=0;
+  S.dMoveInterval=setInterval(()=>{
+    if(S.app!=='driver'||S.dScreen!=='active'){clearInterval(S.dMoveInterval);return;}
+    if(pi<path.length){
+      S.dDriverX=path[pi].x; S.dDriverY=path[pi].y;
+      drawMap('active-map-svg',S.dDriverX,S.dDriverY,true);
+      pi++;
+    } else {
+      clearInterval(S.dMoveInterval);
+    }
+  },1200);
+}
+
+// ══════════════════════════════════
+//  CUSTOMER APP
+// ══════════════════════════════════
+function renderCustomer(){
+  if(S.cScreen==='home') return custHome();
+  if(S.cScreen==='store') return custStore();
+  if(S.cScreen==='cart') return custCart();
+  if(S.cScreen==='tracking') return custTracking();
+  return custHome();
+}
+
+function custHome(){
+  const filtered=S.cCat==='all'?STORES:STORES.filter(s=>s.cat===S.cCat);
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="cust-home-top">
+  <div class="greeting">Good afternoon 👋</div>
+  <div class="greeting-sub">What would you like today?</div>
+</div>
+<div class="search-bar"><span class="search-icon">🔍</span><input placeholder="Search food, stores, items…" readonly onclick="this.blur()"></div>
+<div class="cat-scroll">
+  ${CATS.map(c=>`<div class="cat-pill${S.cCat===c.id?' active':''}" onclick="setCat('${c.id}')">${c.label}</div>`).join('')}
+</div>
+<div style="padding:0 20px 6px;"><span class="section-title" style="padding:0">Nearby</span></div>
+<div class="store-list">
+  ${filtered.map(s=>`
+  <div class="store-card" onclick="openStore('${s.id}')">
+    <div class="store-cover" style="${s.gradient}">
+      <span>${s.emoji}</span>
+      <div class="store-cover-badge"><span class="pill pill-green" style="font-size:11px">Open</span></div>
+    </div>
+    <div class="store-info">
+      <div class="store-name">${s.name}</div>
+      <div class="store-meta"><span>${s.cuisine}</span><span class="dot"></span><span>${s.dist} away</span></div>
+      <div class="store-row2">
+        <div class="rating-chip">⭐ ${s.rating} <span style="color:var(--t3);font-weight:400">(${s.reviews})</span></div>
+        <div class="delivery-info">🕐 ${s.time} min · D${s.fee.toFixed(2)} delivery</div>
+      </div>
+    </div>
+  </div>`).join('')}
+</div>
+</div>
+<div class="bottom-nav">
+  <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+  <div class="nav-item"><div class="nav-icon">🔍</div><div class="nav-label">Search</div></div>
+  <div class="nav-item" onclick="if(S.cOrderStatus>=0){S.cScreen='tracking';render();}"><div class="nav-icon" style="position:relative">📦${S.cOrderStatus>=0&&S.cOrderStatus<4?'<span style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>':''}</div><div class="nav-label">Orders</div></div>
+  <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+</div>`;
+}
+
+function custStore(){
+  const store=STORES.find(s=>s.id===S.cStore);
+  if(!store) return custHome();
+  const cartCount=S.cCart.reduce((a,i)=>a+i.qty,0);
+  const cartTotal=S.cCart.reduce((a,i)=>a+(i.price*i.qty),0);
+  const filtered=S.cMenuCat==='All'?store.items:store.items.filter(i=>i.cat===S.cMenuCat);
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:10"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="store-detail-cover" style="${store.gradient}">
+  <span>${store.emoji}</span>
+  <div class="back-btn" onclick="S.cScreen='home';render()">←</div>
+</div>
+<div class="store-detail-info">
+  <div class="store-detail-name">${store.name}</div>
+  <div class="store-detail-sub">${store.cuisine}</div>
+  <div class="store-detail-chips">
+    <div class="detail-chip">⭐ ${store.rating} (${store.reviews})</div>
+    <div class="detail-chip">🕐 ${store.time} min</div>
+    <div class="detail-chip">🛵 D${store.fee.toFixed(2)} delivery</div>
+    <div class="detail-chip">📦 Min D${store.min}</div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="menu-cats">
+  ${store.cats.map(c=>`<div class="menu-cat${S.cMenuCat===c?' active':''}" onclick="S.cMenuCat='${c}';render()">${c}</div>`).join('')}
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:${cartCount>0?'80px':'16px'}">
+  ${filtered.map(item=>{
+    const ci=S.cCart.find(c=>c.id===item.id);
+    return `<div class="menu-item">
+      <div class="menu-item-emoji">${item.emoji}</div>
+      <div class="menu-item-info">
+        <div class="menu-item-name">${item.name}</div>
+        <div class="menu-item-desc">${item.desc}</div>
+        <div class="menu-item-price">D${item.price.toFixed(2)}</div>
+      </div>
+      ${ci?`<div class="qty-ctrl">
+        <div class="qty-btn" onclick="changeQty('${item.id}',-1)">−</div>
+        <div class="qty-val">${ci.qty}</div>
+        <div class="qty-btn" onclick="changeQty('${item.id}',1)">+</div>
+      </div>`:`<div class="add-btn" onclick="addToCart('${store.id}','${item.id}')">+</div>`}
+    </div>`;
+  }).join('')}
+</div>
+${cartCount>0?`<div class="cart-fab" onclick="S.cScreen='cart';render()">
+  <div class="cart-fab-l"><div class="cart-badge">${cartCount}</div><div class="cart-fab-label">View Cart</div></div>
+  <div class="cart-fab-price">D${(cartTotal+store.fee).toFixed(2)}</div>
+</div>`:''}
+</div>`;
+}
+
+function custCart(){
+  const store=STORES.find(s=>s.id===S.cStore);
+  const subtotal=S.cCart.reduce((a,i)=>a+(i.price*i.qty),0);
+  const fee=store?store.fee:2.50;
+  const total=subtotal+fee;
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="screen-header">
+  <div class="back-btn" onclick="S.cScreen='store';render()">←</div>
+  <div class="screen-title">Your Order</div>
+  <div style="width:36px"></div>
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+<div class="addr-box">
+  <div class="addr-icon">📍</div>
+  <div class="addr-text">
+    <div class="addr-label">Delivering to</div>
+    <div class="addr-val">8 Pipeline Road, Kanifing</div>
+  </div>
+  <div style="font-size:13px;color:var(--accent);font-weight:700;cursor:pointer">Change</div>
+</div>
+<div class="cart-items">
+  ${S.cCart.map(item=>`
+  <div class="cart-item">
+    <div class="cart-item-emoji">${item.emoji}</div>
+    <div class="cart-item-name">${item.name}</div>
+    <div class="qty-ctrl">
+      <div class="qty-btn" onclick="changeQty('${item.id}',-1)">−</div>
+      <div class="qty-val">${item.qty}</div>
+      <div class="qty-btn" onclick="changeQty('${item.id}',1)">+</div>
+    </div>
+    <div class="cart-item-price">D${(item.price*item.qty).toFixed(2)}</div>
+  </div>`).join('')}
+</div>
+<div class="order-summary">
+  <div class="summary-row"><span>Subtotal</span><span>D${subtotal.toFixed(2)}</span></div>
+  <div class="summary-row"><span>Delivery fee</span><span>D${fee.toFixed(2)}</span></div>
+  <div class="summary-row"><span>Service fee</span><span>D0.50</span></div>
+  <div class="summary-total"><span>Total</span><span>D${(total+0.50).toFixed(2)}</span></div>
+</div>
+<div style="padding:0 20px;margin-bottom:8px">
+  <div style="font-size:13px;font-weight:600;color:var(--t2);margin-bottom:8px">Payment method</div>
+  <div style="background:var(--card);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;border:1px solid var(--border)">
+    <span style="font-size:22px">💳</span>
+    <span style="font-size:14px;font-weight:500">Visa •••• 4291</span>
+    <span style="margin-left:auto;font-size:13px;color:var(--accent);font-weight:700">Change</span>
+  </div>
+</div>
+</div>
+<div class="cart-footer">
+  <div class="btn btn-primary" onclick="placeOrder()">Place Order · D${(total+0.50).toFixed(2)}</div>
+</div>
+</div>`;
+}
+
+function custTracking(){
+  const st=S.cOrderStatus;
+  const steps=['Received','Preparing','Picked Up','On the Way','Delivered'];
+  const etas=['Confirming…','~28 min','~20 min','~8 min','Delivered! 🎉'];
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div style="position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 22px 6px;display:flex;justify-content:space-between">
+  <div style="background:rgba(0,0,0,0.55);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700">${currentTime()}</div>
+  <div class="back-btn" style="background:rgba(0,0,0,0.55);border-color:rgba(255,255,255,0.15)" onclick="S.cScreen='home';render()">←</div>
+</div>
+<div class="track-map" id="track-map">
+  ${mapSVG('track-map-svg',S.dDriverX,S.dDriverY,false)}
+</div>
+<div class="track-card" style="overflow-y:auto;flex:1">
+  <div style="font-size:18px;font-weight:800;margin-bottom:16px">Tracking Order <span style="color:var(--t3);font-size:14px;font-weight:500">#SD-4821</span></div>
+  <div class="track-status-bar">
+    ${steps.map((s,i)=>`
+    ${i>0?`<div class="track-line${i<=st?' done':''}" id="tline${i-1}" style="z-index:0;margin-top:0;align-self:center;height:2px;flex:1"></div>`:''}
+    <div class="track-step" style="flex:0;z-index:1">
+      <div class="track-dot ${i<st?'done':i===st?'active':'pending'}" id="tdot${i}">${i<st?'✓':''}</div>
+      <div class="track-step-label" style="font-size:9px;width:52px;text-align:center">${s}</div>
+    </div>`).join('')}
+  </div>
+  <div class="track-eta">
+    <div class="track-eta-time" id="track-eta-time">${etas[st]}</div>
+    <div style="font-size:13px;color:var(--t3)" id="track-eta-lbl">${st<4?'estimated arrival':''}</div>
+  </div>
+  <div id="driver-card-wrap" style="display:${st>=1?'block':'none'}">
+    <div class="driver-card">
+      <div class="driver-avatar" style="background:rgba(255,85,51,0.2);color:var(--accent)">MK</div>
+      <div>
+        <div class="driver-name">Modou Kouyate</div>
+        <div class="driver-sub">⭐ 4.9 · Honda CB125 · AMP 234</div>
+      </div>
+      <div class="driver-actions">
+        <div class="action-circle">📞</div>
+        <div class="action-circle">💬</div>
+      </div>
+    </div>
+  </div>
+  ${st===4?`<div style="margin-top:12px"><div class="btn btn-primary" onclick="S.cScreen='home';S.cOrderStatus=-1;S.cCart=[];render()">Done · Back to Home</div></div>`:''}
+</div>
+</div>`;
+}
+
+// ══════════════════════════════════
+//  CUSTOMER ACTIONS
+// ══════════════════════════════════
+function setCat(cat){S.cCat=cat;S.cScreen='home';render();}
+function openStore(id){S.cStore=id;S.cMenuCat='All';S.cScreen='store';render();}
+
+function addToCart(storeId,itemId){
+  const store=STORES.find(s=>s.id===storeId);
+  const item=store.items.find(i=>i.id===itemId);
+  const ex=S.cCart.find(c=>c.id===itemId);
+  if(ex){ex.qty++;}
+  else{S.cCart.push({id:item.id,name:item.name,emoji:item.emoji,price:item.price,qty:1});}
+  render();
+}
+
+function changeQty(itemId,delta){
+  const idx=S.cCart.findIndex(c=>c.id===itemId);
+  if(idx===-1) return;
+  S.cCart[idx].qty+=delta;
+  if(S.cCart[idx].qty<=0) S.cCart.splice(idx,1);
+  render();
+}
+
+function placeOrder(){
+  S.cOrderStatus=0;
+  S.dDriverX=60;S.dDriverY=120;
+  S.cScreen='tracking';
+  render();
+}
+
+// ══════════════════════════════════
+//  DRIVER APP
+// ══════════════════════════════════
+function renderDriver(){
+  if(S.dScreen==='home') return driverHome();
+  if(S.dScreen==='incoming') return driverHomeWithIncoming();
+  if(S.dScreen==='active') return driverActive();
+  if(S.dScreen==='complete') return driverComplete();
+  return driverHome();
+}
+
+function driverHome(){
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="driver-header">
+  <div class="driver-top">
+    <div>
+      <div class="driver-greeting">Hey, Modou 👋</div>
+      <div class="driver-sub-text">${S.dOnline?'You are online':'You are offline'}</div>
+    </div>
+    <div class="online-toggle" onclick="toggleOnline()">
+      <div class="toggle-dot" style="background:${S.dOnline?'var(--teal)':'var(--t3)'}"></div>
+      <div class="toggle-label" style="color:${S.dOnline?'var(--teal)':'var(--t3)'}">${S.dOnline?'ONLINE':'OFFLINE'}</div>
+    </div>
+  </div>
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+<div class="earnings-hero">
+  <div class="earnings-label">Today's Earnings</div>
+  <div class="earnings-amount">D${S.dEarnings.toFixed(2)}</div>
+  <div class="earnings-sub">${S.dOnline?'● Accepting orders':'Go online to start earning'}</div>
+  <div class="earnings-grid">
+    <div class="earn-stat"><div class="earn-stat-val">${S.dTrips}</div><div class="earn-stat-label">Trips</div></div>
+    <div class="earn-stat"><div class="earn-stat-val">${S.dKm}km</div><div class="earn-stat-label">Distance</div></div>
+    <div class="earn-stat"><div class="earn-stat-val">⭐4.9</div><div class="earn-stat-label">Rating</div></div>
+  </div>
+</div>
+${S.dOnline?`
+<div class="online-pulse" style="padding:28px 20px">
+  <div class="pulse-ring">
+    <div class="pulse-inner">🏍</div>
+  </div>
+  <div class="pulse-title">Looking for orders…</div>
+  <div class="pulse-sub">Stay online and we'll notify you<br>when a delivery is nearby.</div>
+</div>
+<div style="padding:0 20px;margin-bottom:8px"><button class="btn btn-outline" onclick="triggerIncoming()">🔔 Simulate Incoming Order</button></div>
+`:`
+<div style="padding:20px 20px 0">
+  <div class="section-title" style="padding:0;margin-bottom:12px">Recent Deliveries</div>
+  <div class="recent-deliveries" style="padding:0">
+    <div class="delivery-item"><div class="delivery-item-icon" style="background:rgba(255,85,51,0.15)">🍛</div><div class="delivery-item-info"><div class="delivery-item-store">Noor's Kitchen → Pipeline Rd</div><div class="delivery-item-addr">2.4km · 18 min · Today 2:34 PM</div></div><div class="delivery-item-earn">D4.50</div></div>
+    <div class="delivery-item"><div class="delivery-item-icon" style="background:rgba(0,196,140,0.15)">🛒</div><div class="delivery-item-info"><div class="delivery-item-store">FreshMart → Kairaba Ave</div><div class="delivery-item-addr">1.8km · 14 min · Today 11:20 AM</div></div><div class="delivery-item-earn">D3.80</div></div>
+    <div class="delivery-item"><div class="delivery-item-icon" style="background:rgba(59,130,246,0.15)">💊</div><div class="delivery-item-info"><div class="delivery-item-store">QuickPharm → Westfield</div><div class="delivery-item-addr">0.9km · 8 min · Yesterday</div></div><div class="delivery-item-earn">D2.20</div></div>
+  </div>
+</div>
+`}
+</div>
+<div class="bottom-nav">
+  <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+  <div class="nav-item"><div class="nav-icon">🗺</div><div class="nav-label">Routes</div></div>
+  <div class="nav-item"><div class="nav-icon">💰</div><div class="nav-label">Earnings</div></div>
+  <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+</div>
+</div>`;
+}
+
+function driverHomeWithIncoming(){
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;position:relative;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="driver-header">
+  <div class="driver-top">
+    <div><div class="driver-greeting">Hey, Modou 👋</div><div class="driver-sub-text">You are online</div></div>
+    <div class="online-toggle"><div class="toggle-dot" style="background:var(--teal)"></div><div class="toggle-label" style="color:var(--teal)">ONLINE</div></div>
+  </div>
+</div>
+<div class="online-pulse" style="padding:28px 20px;flex:1">
+  <div class="pulse-ring"><div class="pulse-inner">🏍</div></div>
+  <div class="pulse-title">Looking for orders…</div>
+  <div class="pulse-sub">Incoming order detected!</div>
+</div>
+<div class="incoming-overlay">
+  <div class="incoming-sheet">
+    <div class="incoming-ping">
+      <div class="ping-dot"></div>
+      <div class="incoming-title">New Delivery Request</div>
+      <div class="incoming-timer" id="inc-timer">30s</div>
+    </div>
+    <div class="incoming-route">
+      <div class="route-row">
+        <div class="route-icon" style="background:rgba(255,85,51,0.2)">🏪</div>
+        <div><div class="route-label">Pickup</div><div class="route-name">${DRIVER_INCOMING.storeName}</div><div class="route-addr">${DRIVER_INCOMING.storeAddr}</div></div>
+      </div>
+      <div style="height:2px"></div>
+      <div class="route-row">
+        <div class="route-icon" style="background:rgba(34,197,94,0.2)">📍</div>
+        <div><div class="route-label">Drop-off</div><div class="route-name">${DRIVER_INCOMING.custName}</div><div class="route-addr">${DRIVER_INCOMING.custAddr}</div></div>
+      </div>
+    </div>
+    <div class="incoming-meta">
+      <div class="meta-chip"><div class="meta-chip-val">${DRIVER_INCOMING.dist}</div><div class="meta-chip-label">Distance</div></div>
+      <div class="meta-chip"><div class="meta-chip-val" style="color:var(--green)">D${DRIVER_INCOMING.earn.toFixed(2)}</div><div class="meta-chip-label">Earnings</div></div>
+      <div class="meta-chip"><div class="meta-chip-val">~22min</div><div class="meta-chip-label">Est. time</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:12px">Items: ${DRIVER_INCOMING.items.join(' · ')}</div>
+    <div class="incoming-btns">
+      <div class="btn btn-outline" onclick="declineOrder()" style="flex:1">Decline</div>
+      <div class="btn btn-primary" onclick="acceptOrder()" style="flex:2">Accept Order ✓</div>
+    </div>
+  </div>
+</div>
+<div class="bottom-nav">
+  <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></div>
+  <div class="nav-item"><div class="nav-icon">🗺</div><div class="nav-label">Routes</div></div>
+  <div class="nav-item"><div class="nav-icon">💰</div><div class="nav-label">Earnings</div></div>
+  <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
+</div>
+</div>`;
+}
+
+function driverActive(){
+  const s=S.dDelivering;
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div style="position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 22px 6px;display:flex;justify-content:space-between">
+  <div style="background:rgba(0,0,0,0.6);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700">${currentTime()}</div>
+  <div class="pill ${s?'pill-teal':'pill-accent'}">${s?'🚚 Delivering':'📦 Picking Up'}</div>
+</div>
+<div class="active-map" id="active-map">
+  ${mapSVG('active-map-svg',S.dDriverX,S.dDriverY,true)}
+</div>
+<div class="active-sheet" style="overflow-y:auto;flex:1">
+  <div class="active-step" style="margin-bottom:14px">
+    <div class="step-circle" style="background:${s?'var(--teal)':'var(--accent)'}"></div>
+    <div style="font-size:14px;font-weight:700">${s?'Heading to customer':'Heading to merchant'}</div>
+    <div style="margin-left:auto;font-size:13px;color:var(--t3)">~${s?'8':'6'} min</div>
+  </div>
+  <div class="active-store-card">
+    <div class="active-store-top">
+      <div class="active-store-icon">${s?'👤':'🍛'}</div>
+      <div>
+        <div class="active-store-name">${s?DRIVER_INCOMING.custName:DRIVER_INCOMING.storeName}</div>
+        <div class="active-store-addr">${s?DRIVER_INCOMING.custAddr:DRIVER_INCOMING.storeAddr}</div>
+      </div>
+    </div>
+    <div class="active-items">
+      ${DRIVER_INCOMING.items.map(i=>`<div class="item-tag">${i}</div>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:12px">
+    <div class="btn btn-outline" style="flex:0;padding:14px 18px">📞</div>
+    <div class="btn btn-outline" style="flex:0;padding:14px 18px">💬</div>
+    <div class="btn btn-outline" style="flex:1">📍 Navigate</div>
+  </div>
+  ${s?
+    `<div class="btn btn-green" onclick="completeDelivery()">✓ Confirm Delivery</div>`:
+    `<div class="btn btn-primary" onclick="S.dDelivering=true;S.dDriverX=170;S.dDriverY=88;render()">📦 Order Picked Up</div>`
+  }
+  <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--t3)">Order ${DRIVER_INCOMING.id} · D${DRIVER_INCOMING.earn.toFixed(2)} earnings</div>
+</div>
+</div>`;
+}
+
+function driverComplete(){
+  S.dEarnings+=DRIVER_INCOMING.earn;
+  S.dTrips++;
+  S.dKm+=2.4;
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
+  <div style="width:90px;height:90px;border-radius:50%;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:20px">✅</div>
+  <div style="font-size:24px;font-weight:800;margin-bottom:6px">Delivery Complete!</div>
+  <div style="font-size:14px;color:var(--t3);margin-bottom:28px">Order ${DRIVER_INCOMING.id} delivered to ${DRIVER_INCOMING.custName}</div>
+  <div style="background:var(--card);border-radius:16px;padding:20px;width:100%;margin-bottom:20px;border:1px solid var(--border)">
+    <div style="font-size:13px;color:var(--t3);margin-bottom:4px">You earned</div>
+    <div style="font-size:40px;font-weight:800;color:var(--green);letter-spacing:-0.02em">D${DRIVER_INCOMING.earn.toFixed(2)}</div>
+    <div style="font-size:12px;color:var(--t3);margin-top:4px">Today total: D${(S.dEarnings).toFixed(2)}</div>
+  </div>
+  <div style="display:flex;gap:16px;margin-bottom:16px;width:100%">
+    <div style="flex:1;text-align:center;background:var(--card);border-radius:12px;padding:12px">
+      <div style="font-size:20px;font-weight:700">⭐</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:2px">Rated 5 stars</div>
+    </div>
+    <div style="flex:1;text-align:center;background:var(--card);border-radius:12px;padding:12px">
+      <div style="font-size:20px;font-weight:700">${S.dTrips}</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:2px">Trips today</div>
+    </div>
+    <div style="flex:1;text-align:center;background:var(--card);border-radius:12px;padding:12px">
+      <div style="font-size:20px;font-weight:700">${S.dKm.toFixed(1)}km</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:2px">Total distance</div>
+    </div>
+  </div>
+  <div class="btn btn-primary" onclick="S.dScreen='home';S.dOnline=true;S.dDelivering=false;S.dIncoming=false;render()">Back to Dashboard</div>
+</div>`;
+}
+
+// ══════════════════════════════════
+//  DRIVER ACTIONS
+// ══════════════════════════════════
+function toggleOnline(){S.dOnline=!S.dOnline;render();}
+function triggerIncoming(){S.dIncoming=true;S.dScreen='incoming';render();}
+function declineOrder(){clearInterval(S.dIncomingInterval);S.dIncoming=false;S.dScreen='home';render();}
+function acceptOrder(){
+  clearInterval(S.dIncomingInterval);
+  S.dIncoming=false;S.dScreen='active';S.dDelivering=false;
+  S.dDriverX=60;S.dDriverY=120;
+  render();
+}
+function completeDelivery(){S.dScreen='complete';render();}
+
+// ══════════════════════════════════
+//  MERCHANT APP
+// ══════════════════════════════════
+function renderMerchant(){
+  if(S.mTab==='dashboard') return merchantDashboard();
+  if(S.mTab==='orders') return merchantOrders();
+  if(S.mTab==='menu') return merchantMenu();
+  if(S.mTab==='analytics') return merchantAnalytics();
+  return merchantDashboard();
+}
+
+function merchantDashboard(){
+  const pending=S.mOrders.filter(o=>o.status==='new').length;
+  const today=S.mOrders.reduce((a,o)=>a+o.total,0)+MERCHANT.todayRevenue-S.mOrders.reduce((a,o)=>a+o.total,0);
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="merchant-header">
+  <div><div class="merchant-name">${MERCHANT.name}</div><div class="merchant-sub">Open · Kitchen active</div></div>
+  <div class="notif-btn" onclick="S.mTab='orders';render()">🔔<div class="notif-badge">${pending}</div></div>
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+${pending>0?`<div style="margin:0 20px 16px;background:rgba(255,85,51,0.12);border:1px solid rgba(255,85,51,0.25);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="S.mTab='orders';render()">
+  <div style="font-size:20px;animation:pulse 1s infinite">🔔</div>
+  <div><div style="font-size:13px;font-weight:700">${pending} new order${pending>1?'s':''} waiting</div><div style="font-size:12px;color:var(--t3)">Tap to review and accept</div></div>
+  <div style="margin-left:auto;color:var(--accent);font-size:18px">→</div>
+</div>`:''}
+<div style="padding:0 20px 12px"><div class="section-title" style="padding:0;margin-bottom:12px">Today's Overview</div></div>
+<div class="stats-grid">
+  <div class="stat-card highlight"><div class="stat-val">D${MERCHANT.todayRevenue.toFixed(0)}</div><div class="stat-label">Revenue</div><div class="stat-trend">↑ 12% vs yesterday</div></div>
+  <div class="stat-card"><div class="stat-val">${MERCHANT.todayOrders}</div><div class="stat-label">Orders</div><div class="stat-trend" style="color:var(--teal)">↑ 4 more</div></div>
+  <div class="stat-card"><div class="stat-val">${pending}</div><div class="stat-label">Pending</div></div>
+  <div class="stat-card"><div class="stat-val">${MERCHANT.avgTime}m</div><div class="stat-label">Avg prep time</div></div>
+</div>
+<div style="padding:16px 20px 8px"><div class="section-title" style="padding:0;margin-bottom:12px">Live Order Queue</div></div>
+<div class="order-queue">
+  ${S.mOrders.slice(0,3).map(o=>orderCard(o)).join('')}
+</div>
+<div style="padding:12px 20px 0"><div class="btn btn-outline" onclick="S.mTab='orders';render()">View All Orders</div></div>
+</div>
+${merchantNav()}
+</div>`;
+}
+
+function orderCard(o){
+  const sc={new:'pill-accent',preparing:'pill-amber',ready:'pill-teal',picked:'pill-blue'};
+  const sa={new:'New',preparing:'Preparing',ready:'Ready',picked:'Picked Up'};
+  const btnC={new:'btn-primary',preparing:'btn-outline',ready:'btn-green',picked:'btn-outline'};
+  const btnL={new:'Accept',preparing:'Mark Ready',ready:'Picked Up ✓',picked:'Complete'};
+  return `<div class="order-card">
+  <div class="order-card-top">
+    <div class="order-id">${o.id}</div>
+    <div class="pill ${sc[o.status]}" style="font-size:11px">${sa[o.status]}</div>
+  </div>
+  <div class="order-customer">👤 ${o.cust}</div>
+  <div class="order-items-text">${o.items.join(' · ')}</div>
+  <div class="order-card-bottom">
+    <div class="order-total">D${o.total.toFixed(2)}</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--t3)">${o.time}</span>
+      ${o.status!=='picked'?`<button class="order-action-btn ${btnC[o.status]}" style="font-family:var(--font);padding:8px 14px;border-radius:9px" onclick="advanceOrder('${o.id}')">${btnL[o.status]}</button>`:'<span class="pill pill-blue" style="font-size:11px">On the way</span>'}
+    </div>
+  </div>
+</div>`;
+}
+
+function merchantOrders(){
+  const newOrds=S.mOrders.filter(o=>o.status==='new');
+  const active=S.mOrders.filter(o=>o.status==='preparing'||o.status==='ready');
+  const done=S.mOrders.filter(o=>o.status==='picked');
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="screen-header">
+  <div class="screen-title">Order Queue</div>
+  ${newOrds.length>0?`<span class="pill pill-accent">${newOrds.length} new</span>`:''}
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+${newOrds.length>0?`<div style="padding:0 20px 10px"><div class="section-title" style="padding:0;margin-bottom:10px">New Orders</div></div><div class="order-queue">${newOrds.map(o=>orderCard(o)).join('')}</div>`:''}
+${active.length>0?`<div style="padding:14px 20px 10px"><div class="section-title" style="padding:0;margin-bottom:10px">Active</div></div><div class="order-queue">${active.map(o=>orderCard(o)).join('')}</div>`:''}
+${done.length>0?`<div style="padding:14px 20px 10px"><div class="section-title" style="padding:0;margin-bottom:10px">Picked Up</div></div><div class="order-queue">${done.map(o=>orderCard(o)).join('')}</div>`:''}
+${S.mOrders.length===0?`<div style="text-align:center;padding:60px 20px;color:var(--t3)">No active orders right now</div>`:''}
+</div>
+${merchantNav()}
+</div>`;
+}
+
+function merchantMenu(){
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="screen-header">
+  <div class="screen-title">Menu Management</div>
+  <div style="font-size:12px;color:var(--t3)">${S.mMenu.filter(m=>m.on).length}/${S.mMenu.length} available</div>
+</div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+<div class="menu-manage-list">
+  ${S.mMenu.map((item,i)=>`
+  <div class="menu-manage-item">
+    <div class="menu-emoji">${item.emoji}</div>
+    <div class="menu-item-details">
+      <div class="menu-item-nm">${item.name}</div>
+      <div class="menu-item-pr">D${item.price.toFixed(2)}</div>
+    </div>
+    <div class="toggle-switch ${item.on?'on':'off'}" onclick="toggleMenuItem(${i})">
+      <div class="toggle-knob"></div>
+    </div>
+  </div>`).join('')}
+</div>
+<div style="padding:16px 20px 0"><div class="btn btn-outline" onclick="">+ Add New Item</div></div>
+</div>
+${merchantNav()}
+</div>`;
+}
+
+function merchantAnalytics(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const max=Math.max(...MERCHANT.weekly);
+  return `
+<div style="background:var(--surface);flex:1;display:flex;flex-direction:column;">
+<div class="status-bar"><span class="status-time">${currentTime()}</span><span class="status-icons">📶 🔋</span></div>
+<div class="screen-header"><div class="screen-title">Analytics</div><div style="font-size:12px;color:var(--t3)">This Week</div></div>
+<div style="flex:1;overflow-y:auto;padding-bottom:16px">
+<div style="padding:0 20px 16px">
+  <div class="section-title" style="padding:0;margin-bottom:14px">Weekly Revenue</div>
+  <div class="analytics-section" style="padding:0">
+    <div class="chart-bar-wrap">
+      ${MERCHANT.weekly.map((v,i)=>`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0">
+        <div class="bar ${i===6?'hi':''}" style="width:100%;height:${Math.round((v/max)*90)+6}px" title="D${v}"></div>
+        <div class="bar-label">${days[i]}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+<div style="padding:0 20px">
+  <div class="section-title" style="padding:0;margin-bottom:14px">Top Items This Week</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    ${[['Jollof Rice','🍛',89,38.2],['Beef Suya','🥩',67,28.7],['Egusi Soup','🫕',42,18.0],['Puff Puff','🍩',34,14.6],].map(([n,e,cnt,pct])=>`
+    <div style="background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:22px">${e}</span>
+        <div style="flex:1;font-size:14px;font-weight:600">${n}</div>
+        <div style="font-size:13px;font-weight:700">${cnt} orders</div>
+      </div>
+      <div style="height:5px;background:var(--card2);border-radius:3px">
+        <div style="height:100%;width:${pct*2.5}%;background:var(--accent);border-radius:3px"></div>
+      </div>
+    </div>`).join('')}
+  </div>
+</div>
+</div>
+${merchantNav()}
+</div>`;
+}
+
+function merchantNav(){
+  const tabs=[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'orders',icon:'📋',label:'Orders'},{id:'menu',icon:'🍽',label:'Menu'},{id:'analytics',icon:'📈',label:'Analytics'}];
+  return `<div class="bottom-nav">${tabs.map(t=>`<div class="nav-item ${S.mTab===t.id?'active':''}" onclick="S.mTab='${t.id}';render()"><div class="nav-icon">${t.icon}</div><div class="nav-label">${t.label}</div></div>`).join('')}</div>`;
+}
+
+// ══════════════════════════════════
+//  MERCHANT ACTIONS
+// ══════════════════════════════════
+function advanceOrder(id){
+  const o=S.mOrders.find(x=>x.id===id);
+  if(!o) return;
+  const flow={new:'preparing',preparing:'ready',ready:'picked'};
+  if(flow[o.status]) o.status=flow[o.status];
+  render();
+}
+function toggleMenuItem(i){S.mMenu[i].on=!S.mMenu[i].on;render();}
+
+// ══════════════════════════════════
+//  SCREEN INNER STYLE
+// ══════════════════════════════════
+const si=D('screen-inner');
+si.style.transition='opacity 0.12s ease';
+si.style.height='100%';
+si.style.display='flex';
+si.style.flexDirection='column';
+
+// INIT
+render();
+</script>
+</body>
+</html>
